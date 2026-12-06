@@ -1,0 +1,1343 @@
+<!DOCTYPE html><html><head>
+    <base href="/">
+    <meta http-equiv="content-type" content="text/html; charset=UTF8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black">
+    <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, shrink-to-fit=no, minimal-ui">
+     <meta name="description" content="Subway Surfers game">
+     <link rel="icon" href="/images/NewYorkIcon.png">
+     <link rel="preload" href="/js/boot.js?v=110kz" as="script">
+     <link rel="preload" href="/js/vendor.js?v=110kz" as="script">
+     <link rel="preload" href="/js/main.js?v=110kz" as="script">
+     <link rel="preload" href="/js/inflate.min.js?v=110kz" as="script">
+     <link rel="preload" href="/assets/data/config.json?v=110kz" as="fetch" crossorigin="">
+     <link rel="preload" href="/css/lilita-one.css" as="style">
+     <link rel="preload" href="/css/titan-one.css" as="style">
+     <link rel="preload" href="/assets/preload/splash_mip.png?v=110kz" as="image">
+     <link rel="preload" href="/assets/data/chunks_game.json?v=110kz" as="fetch" crossorigin="">
+     <link rel="preload" href="/js/workers/worker.21cc18ec46e616e4eed8.js?v=110kz" as="script">
+     <link rel="preload" href="/assets/data/chunks_idle.json?v=110kz" as="fetch" crossorigin="">
+    <style>
+      body {
+        background-color: #ffa4cd;
+        margin: 0;
+        -webkit-tap-highlight-color: rgba(0, 0, 0, 0);
+        font-family: 'Inter', sans-serif;
+      }
+      .fontcache {
+        position: fixed;
+        margin-left: -100px;
+      }
+      #og-game-holder {
+        position: fixed;
+        overflow: hidden;
+        width: 100%;
+        height: 100vh;
+        background-position: center;
+        background-repeat: no-repeat;
+        margin: 0;
+      }
+      /* ===== IN-GAME HUD ===== */
+      #game-hud {
+        position: fixed;
+        top: 80px; left: 0; right: 0;
+        z-index: 8500;
+        padding: 8px 10px 6px;
+        background: none;
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        pointer-events: none;
+      }
+      #game-hud .hud-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+      #game-hud .hud-badge {
+        font-family: 'Lilita One', cursive;
+        font-size: 13px;
+        color: #fff;
+        background: rgba(0,0,0,0.5);
+        border: 2px solid rgba(255,255,255,0.2);
+        border-radius: 10px;
+        padding: 3px 10px;
+        text-shadow: 1px 1px 0 #000;
+        display: flex;
+        align-items: center;
+        gap: 4px;
+      }
+      #game-hud .hud-badge .hud-val {
+        color: #55ff55;
+        font-size: 15px;
+      }
+      #game-hud .hud-badge .hud-val.orange {
+        color: #f39c12;
+      }
+      /* Progress bar in HUD */
+      #game-hud .hud-progress-wrap {
+        flex: 1;
+        margin: 0;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+      #game-hud .hud-progress-track {
+        flex: 1;
+        height: 14px;
+        background: rgba(0,0,0,0.55);
+        border-radius: 8px;
+        overflow: hidden;
+        border: 1px solid rgba(255,255,255,0.25);
+        box-shadow: inset 0 2px 4px rgba(0,0,0,0.5), 0 0 6px rgba(243,156,18,0.15);
+      }
+      #game-hud .hud-progress-fill {
+        height: 100%;
+        background: linear-gradient(90deg, #2ecc71, #f1c40f, #e67e22);
+        border-radius: 8px;
+        transition: width 0.5s ease;
+        position: relative;
+        box-shadow: 0 0 8px rgba(46,204,113,0.4);
+      }
+      #game-hud .hud-progress-fill::after {
+        content: '';
+        position: absolute;
+        top: 0; left: 0; right: 0; bottom: 0;
+        background: linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.35) 50%, transparent 100%);
+        animation: shimmerBar 2s ease-in-out infinite;
+        border-radius: 8px;
+      }
+      @keyframes shimmerBar {
+        0% { transform: translateX(-100%); }
+        100% { transform: translateX(100%); }
+      }
+      #game-hud .hud-meta-text {
+        font-family: 'Lilita One', cursive;
+        font-size: 11px;
+        color: rgba(255,255,255,0.8);
+        white-space: nowrap;
+      }
+
+      @keyframes sacarPulse {
+        0%, 100% { transform: scale(1); box-shadow: 0 5px 0 #a35b00, 0 8px 18px rgba(0,0,0,0.45), 0 0 18px 4px rgba(255,215,0,0.5); }
+        50% { transform: scale(1.12); box-shadow: 0 5px 0 #a35b00, 0 10px 24px rgba(0,0,0,0.5), 0 0 38px 14px rgba(255,215,0,0.85); }
+      }
+      @keyframes sacarGlow {
+        0%, 100% { border-color: #fff; }
+        50% { border-color: #55ff55; }
+      }
+      @keyframes sacarShake {
+        0%, 100% { transform: rotate(0deg); }
+        15% { transform: rotate(-3deg); }
+        30% { transform: rotate(3deg); }
+        45% { transform: rotate(-2deg); }
+        60% { transform: rotate(2deg); }
+        75% { transform: rotate(0deg); }
+      }
+
+      #withdraw-float-btn {
+        position: fixed;
+        bottom: 90px;
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: 9000;
+        display: none;
+        flex-direction: column;
+        align-items: center;
+        pointer-events: none;
+      }
+      #withdraw-float-btn.show { display: flex; }
+
+      /* seta a apontar para o botão */
+      #withdraw-float-btn .wf-arrow {
+        width: 0; height: 0;
+        border-left: 14px solid transparent;
+        border-right: 14px solid transparent;
+        border-top: 18px solid #ffd700;
+        margin-bottom: 4px;
+        filter: drop-shadow(0 0 8px rgba(255,215,0,0.9));
+        animation: wfArrowBounce 0.8s ease-in-out infinite;
+      }
+      #withdraw-float-btn .wf-hint {
+        font-family: 'Lilita One', cursive;
+        font-size: 13px;
+        letter-spacing: 2px;
+        color: #fff;
+        text-transform: uppercase;
+        background: rgba(0,0,0,0.65);
+        border: 2px solid #ffd700;
+        border-radius: 999px;
+        padding: 3px 14px;
+        margin-bottom: 6px;
+        text-shadow: 0 2px 3px rgba(0,0,0,0.6);
+        animation: wfHintBlink 1s steps(1,end) infinite;
+      }
+      #withdraw-float-btn .wf-btn-wrap {
+        position: relative;
+        pointer-events: auto;
+        animation: wfFloat 1.6s ease-in-out infinite;
+      }
+      /* ondas a expandir à volta do botão */
+      #withdraw-float-btn .wf-ring {
+        position: absolute;
+        inset: -6px;
+        border: 3px solid rgba(255,215,0,0.85);
+        border-radius: 22px;
+        animation: wfRing 1.6s ease-out infinite;
+        pointer-events: none;
+      }
+      #withdraw-float-btn .wf-ring.r2 { animation-delay: 0.55s; }
+      #withdraw-float-btn .wf-ring.r3 { animation-delay: 1.1s; }
+      /* mãozinha a tocar no botão */
+      #withdraw-float-btn .wf-hand {
+        position: absolute;
+        right: -26px;
+        bottom: -26px;
+        font-size: 32px;
+        pointer-events: none;
+        filter: drop-shadow(0 3px 4px rgba(0,0,0,0.6));
+        animation: wfTap 1.1s ease-in-out infinite;
+      }
+      @keyframes wfArrowBounce {
+        0%, 100% { transform: translateY(0); }
+        50% { transform: translateY(8px); }
+      }
+      @keyframes wfHintBlink {
+        0%, 60% { opacity: 1; }
+        61%, 100% { opacity: 0.35; }
+      }
+      @keyframes wfFloat {
+        0%, 100% { transform: translateY(0); }
+        50% { transform: translateY(-6px); }
+      }
+      @keyframes wfRing {
+        0% { transform: scale(1); opacity: 0.9; }
+        100% { transform: scale(1.55); opacity: 0; }
+      }
+      @keyframes wfTap {
+        0%, 100% { transform: translate(0,0) rotate(0deg); }
+        45% { transform: translate(-12px,-14px) rotate(-12deg); }
+        55% { transform: translate(-12px,-14px) rotate(-12deg); }
+      }
+      #withdraw-float-btn button {
+        position: relative;
+        font-family: 'Lilita One', cursive;
+        background: linear-gradient(180deg, #ffd700 0%, #f39c12 50%, #e67e22 100%);
+        color: #fff;
+        border: 4px solid #fff;
+        border-radius: 18px;
+        padding: 16px 34px;
+        font-size: 26px;
+        font-weight: 900;
+        cursor: pointer;
+        text-transform: uppercase;
+        text-shadow: 2px 2px 0 rgba(0,0,0,0.4);
+        box-shadow: 0 5px 0 #a35b00, 0 8px 18px rgba(0,0,0,0.45), 0 0 24px 8px rgba(255,215,0,0.55);
+        letter-spacing: 2px;
+        overflow: hidden;
+        animation: sacarPulse 1s ease-in-out infinite, sacarGlow 1.4s ease-in-out infinite;
+      }
+      /* brilho a passar por cima do botão */
+      #withdraw-float-btn button::after {
+        content: '';
+        position: absolute;
+        top: 0; left: -60%;
+        width: 50%; height: 100%;
+        background: linear-gradient(100deg, transparent, rgba(255,255,255,0.75), transparent);
+        transform: skewX(-20deg);
+        animation: wfShine 1.8s linear infinite;
+        pointer-events: none;
+      }
+      @keyframes wfShine {
+        0% { left: -60%; }
+        100% { left: 130%; }
+      }
+      #withdraw-float-btn button::before {
+        content: '';
+        position: absolute;
+        top: 2px; left: 10px; right: 10px;
+        height: 40%;
+        background: linear-gradient(180deg, rgba(255,255,255,0.35), transparent);
+        border-radius: 12px 12px 50% 50%;
+        pointer-events: none;
+      }
+      #withdraw-float-btn button:active {
+        transform: translateY(4px) scale(0.97);
+        box-shadow: 0 0 0 #1a5c2e;
+        animation: none;
+      }
+      #tap-to-start {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.85);
+        z-index: 9999;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+      }
+      #tap-to-start span {
+        color: #fff;
+        font-size: 22px;
+        font-weight: 900;
+        text-transform: uppercase;
+        letter-spacing: 2px;
+        animation: pulse 1.5s infinite;
+      }
+      @keyframes pulse {
+        0% { opacity: 1; }
+        50% { opacity: 0.4; }
+        100% { opacity: 1; }
+      }
+      /* ===== GAME OVER MODAL - Subway Style ===== */
+      @import url('https://fonts.googleapis.com/css2?family=Lilita+One&display=swap');
+
+      #gameover-modal-container {
+        position: fixed;
+        top: 0; left: 0;
+        width: 100%; height: 100%;
+        background: rgba(0,0,0,0.8);
+        backdrop-filter: blur(4px);
+        -webkit-backdrop-filter: blur(4px);
+        z-index: 9500;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        flex-direction: column;
+      }
+
+      .go-card {
+        background: #ebe5d3;
+        border: 5px solid #33281a;
+        border-radius: 24px;
+        width: 92%;
+        max-width: 360px;
+        text-align: center;
+        animation: goPopIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        box-shadow: 0 8px 0 #33281a, 0 20px 50px rgba(0,0,0,0.5);
+        overflow: hidden;
+        position: relative;
+      }
+
+      @keyframes goPopIn {
+        0% { transform: scale(0.6) rotate(-2deg); opacity: 0; }
+        60% { transform: scale(1.03) rotate(0.5deg); opacity: 1; }
+        100% { transform: scale(1) rotate(0deg); opacity: 1; }
+      }
+
+      /* Header band */
+      .go-header {
+        background: linear-gradient(135deg, #d63031 0%, #b71c1c 100%);
+        padding: 20px 20px 16px;
+        position: relative;
+        border-bottom: 4px solid #33281a;
+      }
+      .go-header-title {
+        font-family: 'Lilita One', cursive;
+        color: #fff;
+        font-size: 30px;
+        text-transform: uppercase;
+        text-shadow: 3px 3px 0 #1a1008, -1px -1px 0 #1a1008, 1px -1px 0 #1a1008, -1px 1px 0 #1a1008;
+        letter-spacing: 1px;
+        margin: 0;
+        line-height: 1;
+      }
+      .go-header-sub {
+        font-family: 'Lilita One', cursive;
+        color: #ffeaa7;
+        font-size: 13px;
+        margin-top: 6px;
+        text-shadow: 1px 1px 0 #1a1008;
+        letter-spacing: 0.5px;
+      }
+
+      /* Score section */
+      .go-body {
+        padding: 14px 18px 20px;
+      }
+
+      .go-score-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        background: #faf6ec;
+        border: 3px solid #33281a;
+        border-radius: 14px;
+        padding: 10px 14px;
+        margin-bottom: 7px;
+        box-shadow: 0 3px 0 #d4cbb8;
+        transition: transform 0.15s;
+      }
+      .go-score-row:active {
+        transform: scale(0.98);
+      }
+      .go-score-label {
+        font-family: 'Lilita One', cursive;
+        color: #5a4e3c;
+        font-size: 15px;
+        text-transform: uppercase;
+      }
+      .go-score-value {
+        font-family: 'Lilita One', cursive;
+        font-size: 20px;
+        color: #33281a;
+      }
+      .go-score-value.coins-color { color: #e67e22; }
+      .go-score-value.kz-color { color: #2d8a4e; }
+      .go-score-value.record-color { color: #2980b9; }
+
+      /* Progress bar */
+      .go-progress-box {
+        background: #faf6ec;
+        border: 3px solid #33281a;
+        border-radius: 14px;
+        padding: 12px 14px;
+        margin: 10px 0;
+        box-shadow: 0 3px 0 #d4cbb8;
+      }
+      .go-progress-title {
+        font-family: 'Lilita One', cursive;
+        color: #5a4e3c;
+        font-size: 12px;
+        margin-bottom: 8px;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+      }
+      .go-bar-track {
+        background: #e0d8c4;
+        border: 2px solid #c4b998;
+        border-radius: 20px;
+        height: 22px;
+        overflow: hidden;
+        position: relative;
+      }
+      .go-bar-fill {
+        background: linear-gradient(90deg, #f39c12, #e67e22);
+        height: 100%;
+        border-radius: 20px;
+        transition: width 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+        position: relative;
+      }
+      .go-bar-fill::after {
+        content: '';
+        position: absolute;
+        top: 3px; left: 4px; right: 4px;
+        height: 6px;
+        background: rgba(255,255,255,0.35);
+        border-radius: 10px;
+      }
+      .go-bar-text {
+        font-family: 'Lilita One', cursive;
+        color: #8b7d5e;
+        font-size: 12px;
+        margin-top: 6px;
+      }
+      .go-bar-text.complete { color: #2d8a4e; font-size: 13px; }
+
+      /* Coin icon inline */
+      .go-coin-icon {
+        display: inline-block;
+        width: 18px;
+        height: 18px;
+        background: radial-gradient(circle at 35% 35%, #ffd700, #d4a000);
+        border-radius: 50%;
+        border: 2px solid #a07800;
+        vertical-align: middle;
+        margin-right: 4px;
+        box-shadow: inset 0 -2px 3px rgba(0,0,0,0.2);
+      }
+
+      /* Buttons */
+      .go-btn-play {
+        font-family: 'Lilita One', cursive;
+        background: linear-gradient(180deg, #2d8a4e 0%, #1e6b3a 100%);
+        color: #fff;
+        border: 4px solid #33281a;
+        border-radius: 16px;
+        padding: 14px 20px;
+        font-size: 20px;
+        width: 100%;
+        cursor: pointer;
+        text-transform: uppercase;
+        text-shadow: 2px 2px 0 #145028;
+        box-shadow: 0 5px 0 #145028, 0 8px 16px rgba(0,0,0,0.25);
+        transition: transform 0.1s, box-shadow 0.1s;
+        letter-spacing: 1px;
+        margin-top: 4px;
+      }
+      .go-btn-play:active {
+        transform: translateY(4px);
+        box-shadow: 0 1px 0 #145028;
+      }
+
+      .go-btn-menu {
+        font-family: 'Lilita One', cursive;
+        background: none;
+        border: none;
+        color: #8b7d5e;
+        font-size: 13px;
+        cursor: pointer;
+        margin-top: 12px;
+        text-decoration: underline;
+        text-underline-offset: 3px;
+        transition: color 0.2s;
+      }
+      .go-btn-menu:active { color: #5a4e3c; }
+
+      /* Decorative stars */
+      .go-stars {
+        position: absolute;
+        top: -18px;
+        left: 50%;
+        transform: translateX(-50%);
+        display: flex;
+        gap: 4px;
+      }
+      .go-star {
+        width: 36px;
+        height: 36px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 22px;
+        filter: drop-shadow(1px 2px 0 #33281a);
+        animation: starBounce 0.5s ease-out forwards;
+      }
+      .go-star:nth-child(1) { animation-delay: 0.1s; }
+      .go-star:nth-child(2) { animation-delay: 0.2s; }
+      .go-star:nth-child(3) { animation-delay: 0.3s; }
+      @keyframes starBounce {
+        0% { transform: scale(0); opacity: 0; }
+        60% { transform: scale(1.3); }
+        100% { transform: scale(1); opacity: 1; }
+      }
+
+      /* Transition overlay */
+      #transition-overlay {
+        position: fixed;
+        top: 0; left: 0;
+        width: 100%; height: 100%;
+        background: #000;
+        opacity: 0;
+        pointer-events: none;
+        z-index: 99999;
+        transition: opacity 0.6s ease-in-out;
+      }
+      #transition-overlay.active {
+        opacity: 1;
+        pointer-events: all;
+      }
+    </style>
+    <title>Subway Surfers - Ganhe Agora</title>
+    <script src="/js/ludiAdapter.js" charset="utf-8"></script>
+  
+<style>
+	@font-face {
+		font-family: 'CameraPlainVariable';
+		src: url('/fonts/CameraPlainVariable.woff2') format('woff2');
+		font-weight: 100 900;
+		font-style: normal;
+		font-display: swap;
+	}
+
+	#lovable-badge {
+		--badge-bg: #1b1b1b;
+		--badge-text: #c5c1b9;
+		--badge-text-hover: #dcdad5;
+		--badge-radius: 6px;
+		--badge-padding: 8px;
+		--badge-gap: 6px;
+		--badge-shadow: 
+			0 0 0 1px rgba(0, 0, 0, 0.88),
+			0 1px 0 0 rgba(0, 0, 0, 0.04),
+			0 2px 2px -1px rgba(0, 0, 0, 0.08),
+			0 4px 4px -2px rgba(0, 0, 0, 0.08),
+			0 8px 8px -4px rgba(0, 0, 0, 0.08),
+			0 16px 16px -8px rgba(0, 0, 0, 0.08);
+		--badge-transition-duration: 0.2s;
+		--badge-transition-easing: cubic-bezier(0.16, 1, 0.32, 1);
+		--focus-color: #575ECF;
+		--focus-offset: 2px;
+		--focus-width: 2px;
+		
+		position: fixed;
+		bottom: 12px;
+		right: 12px;
+		height: 24px;
+		display: flex;
+		align-items: center;
+		z-index: 1000000;
+		background-color: var(--badge-bg) !important;
+		color: var(--badge-text) !important;
+		border-radius: var(--badge-radius);
+		box-shadow: var(--badge-shadow) !important;
+		font-size: 12px;
+		font-family: CameraPlainVariable, "CameraPlainVariable Fallback", -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+		font-weight: 400 !important;
+		text-transform: none !important;
+		font-feature-settings: normal !important;
+		transform: translateZ(0);
+		will-change: transform, opacity;
+	}
+
+	#lovable-badge-cta {
+		display: flex;
+		align-items: center;
+		gap: var(--badge-gap);
+		padding: 0 var(--badge-padding);
+		height: 100%;
+		color: inherit;
+		text-decoration: none;
+		white-space: nowrap;
+		border-radius: var(--badge-radius) 0 0 var(--badge-radius);
+		transition: 
+			background-color var(--badge-transition-duration) ease,
+			color var(--badge-transition-duration) ease,
+			transform 0.1s ease;
+	}
+
+	#lovable-badge-cta:hover {
+		background: rgba(255, 255, 255, 0.04);
+		color: var(--badge-text-hover);
+	}
+
+	#lovable-badge-cta:active {
+		transform: scale(0.98);
+	}
+
+	#lovable-badge-cta:focus {
+		outline: none;
+	}
+
+	#lovable-badge-cta:focus-visible {
+		outline: var(--focus-width) solid var(--focus-color);
+		outline-offset: var(--focus-offset);
+		z-index: 1;
+	}
+
+	#lovable-badge-text {
+		line-height: 1;
+	}
+
+	#lovable-badge-divider {
+		width: 1px;
+		height: 24px;
+		background-color: rgba(255, 255, 255, 0.04);
+		flex-shrink: 0;
+	}
+
+	#lovable-badge-close {
+		width: 24px;
+		height: 24px;
+		min-width: 24px;
+		min-height: 24px;
+		cursor: pointer;
+		background: none;
+		border: none;
+		padding: 0;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		border-radius: 0 var(--badge-radius) var(--badge-radius) 0;
+		flex-shrink: 0;
+		transition: 
+			background-color var(--badge-transition-duration) ease,
+			transform 0.1s ease;
+	}
+
+	#lovable-badge-close:hover {
+		background: rgba(255, 255, 255, 0.04);
+	}
+
+	#lovable-badge-close:active {
+		transform: scale(0.92);
+	}
+
+	#lovable-badge-close:focus {
+		outline: none;
+	}
+
+	#lovable-badge-close:focus-visible {
+		outline: var(--focus-width) solid var(--focus-color);
+		outline-offset: calc(var(--focus-offset) * -1);
+		z-index: 1;
+	}
+
+	#lovable-badge-close svg path {
+		fill: var(--badge-text);
+		transition: fill var(--badge-transition-duration) ease;
+	}
+
+	#lovable-badge-close:hover svg path {
+		fill: var(--badge-text-hover);
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		#lovable-badge-cta,
+		#lovable-badge-close,
+		#lovable-badge-close svg path {
+			transition: none;
+		}
+		
+		#lovable-badge-cta:active,
+		#lovable-badge-close:active {
+			transform: none;
+		}
+	}
+
+	@media (prefers-contrast: high) {
+		#lovable-badge {
+			--badge-bg: #000;
+			--badge-text: #fff;
+			--badge-text-hover: #fff;
+			border: 2px solid currentColor;
+		}
+		
+		#lovable-badge-cta:focus-visible,
+		#lovable-badge-close:focus-visible {
+			outline-width: 3px;
+		}
+	}
+</style>
+<script defer="" src="/js/~flock.js" data-proxy-url="/~api/analytics"></script><script defer="" src="/js/events.js" data-artifact-kind="cf_deployment_id" data-artifact-id="6dc48e12-43a7-4928-a1ac-6f1c9f95ee19" data-commit-sha="c85ef94d80f52ec6fbd7ff80bdddb2c883fbeea2" data-context-token="v1.eyJwcm9qZWN0X2lkIjoiODE2ZTgzNzEtZDkxNi00YmY3LWE5ZDUtODg2OGIzY2FhYmFjIiwiYXJ0aWZhY3Rfa2luZCI6ImNmX2RlcGxveW1lbnRfaWQiLCJhcnRpZmFjdF9pZCI6IjZkYzQ4ZTEyLTQzYTctNDkyOC1hMWFjLTZmMWM5Zjk1ZWUxOSIsImNvbW1pdF9zaGEiOiJjODVlZjk0ZDgwZjUyZWM2ZmJkN2ZmODBiZGRkYjJjODgzZmJlZWEyIiwiZXhwIjoxNzgzODAxMTExfQ.mJhYqvv3LGLL7j5oGBUk3rD-3GkQeLIhevAjPLajo9A"></script><meta property="og:image" content="/images/id-preview-bc1a3c3d--7e13594b-90d0-4aa9-a3dd-bce5e24d98d7.lovable.app-1774118126792.png"><meta name="twitter:image" content="https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/21654fc6-c5a9-43b7-ad3a-2440afdb62af/id-preview-bc1a3c3d--7e13594b-90d0-4aa9-a3dd-bce5e24d98d7.lovable.app-1774118126792.png"></head>
+  <body>
+    <div id="transition-overlay"></div>
+
+    <!-- IN-GAME HUD -->
+    <div id="game-hud" style="display: flex;">
+      <div class="hud-row">
+        <div class="hud-progress-wrap" style="flex-direction:column;gap:3px;">
+          <div class="hud-progress-track">
+            <div class="hud-progress-fill" id="hud-progress-fill" style="width:0%"></div>
+          </div>
+          <div style="display:flex;justify-content:space-between;width:100%;font-family:'Lilita One',cursive;font-size:9px;color:rgba(255,255,255,0.5);text-shadow:1px 1px 1px #000;margin-top:1px;">
+            <span>0 Kz</span>
+            <span>110.000 Kz</span>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;background:linear-gradient(135deg,#1a1a2e,#16213e);border:2px solid #f39c12;border-radius:16px;padding:6px 14px;box-shadow:0 4px 12px rgba(0,0,0,0.5),0 0 8px rgba(243,156,18,0.3),inset 0 1px 0 rgba(255,255,255,0.08);font-family:'Lilita One',cursive;flex-shrink:0;">
+          <span style="font-size:18px;">💰</span>
+          <div style="display:flex;flex-direction:column;line-height:1;">
+            <span style="font-size:8px;color:rgba(255,255,255,0.45);text-transform:uppercase;letter-spacing:2px;">Saldo</span>
+            <span id="hud-balance" style="font-size:18px;color:#55ff55;text-shadow:0 0 6px rgba(85,255,85,0.4);font-family:'Lilita One',cursive;">0 Kz</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="withdraw-float-btn">
+      <div class="wf-hint">Toque aqui</div>
+      <div class="wf-arrow"></div>
+      <div class="wf-btn-wrap">
+        <span class="wf-ring"></span>
+        <span class="wf-ring r2"></span>
+        <span class="wf-ring r3"></span>
+        <button onclick="goToWithdraw()">💰 SACAR</button>
+        <span class="wf-hand">👆</span>
+      </div>
+    </div>
+
+    <!-- GAME OVER MODAL -->
+    <div id="gameover-modal-container">
+      <div class="go-card">
+        <div class="go-stars">
+          <span class="go-star">⭐</span>
+          <span class="go-star" style="font-size:28px;margin-top:-6px;">⭐</span>
+          <span class="go-star">⭐</span>
+        </div>
+        <div class="go-header">
+          <div class="go-header-title">Corrida Terminada</div>
+          <div class="go-header-sub">Boa tentativa! Tenta outra vez!</div>
+        </div>
+        <div class="go-body">
+          <!-- Score -->
+          <div class="go-score-row">
+            <span class="go-score-label">🏃 Pontos</span>
+            <span class="go-score-value" id="go-score">0</span>
+          </div>
+          <!-- Coins -->
+          <div class="go-score-row">
+            <span class="go-score-label"><span class="go-coin-icon"></span> Moedas</span>
+            <span class="go-score-value coins-color" id="go-coins">0</span>
+          </div>
+          <!-- Balance Kz -->
+          <div class="go-score-row">
+            <span class="go-score-label">💰 Saldo</span>
+            <span class="go-score-value kz-color" id="go-balance">0 Kz</span>
+          </div>
+          <!-- High Score -->
+          <div class="go-score-row">
+            <span class="go-score-label">🏆 Recorde</span>
+            <span class="go-score-value record-color" id="go-highscore">0</span>
+          </div>
+
+          <!-- Progress -->
+          <div class="go-progress-box">
+            <div class="go-progress-title">Progresso para saque</div>
+            <div class="go-bar-track">
+              <div class="go-bar-fill" id="go-progress-fill" style="width:0%"></div>
+            </div>
+            <div class="go-bar-text" id="go-progress-text">Faltam 110 moedas</div>
+          </div>
+
+          <button class="go-btn-play" id="go-btn-main" onclick="closeGameOver()">▶ JOGAR DE NOVO</button>
+          <button class="go-btn-play" id="go-btn-withdraw" style="display:none;background:linear-gradient(180deg,#f39c12 0%,#e67e22 100%);margin-top:8px;" onclick="goToWithdraw()">💰 SACAR AGORA</button>
+          <button class="go-btn-menu" onclick="goToMenu()">Voltar ao Menu</button>
+        </div>
+      </div>
+    </div>
+    <div id="og-game-holder"></div>
+    <div id="fast-loader" style="position:fixed;inset:0;z-index:99999;background:#ffa4cd;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity .4s ease;">
+      <img src="/assets/preload/splash_mip.png?v=110kz" alt="" style="width:70%;max-width:320px;margin-bottom:28px;" />
+      <div style="width:78%;max-width:340px;height:40px;background:rgba(0,0,0,0.45);border-radius:8px;overflow:hidden;position:relative;">
+        <div id="fast-loader-fill" style="width:0%;height:100%;background:linear-gradient(180deg,#f39c12 0%,#e67e22 100%);transition:width .15s linear;"></div>
+        <span style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:'Lilita One',cursive;color:#fff;font-size:20px;letter-spacing:1px;text-shadow:0 2px 3px rgba(0,0,0,0.4);">CARREGANDO...</span>
+      </div>
+    </div>
+    <script>
+    (function(){
+      var el = document.getElementById('fast-loader');
+      var fill = document.getElementById('fast-loader-fill');
+      var DURATION = 4000;   // bar fills in 4s max
+      var HARD_MAX = 20000;  // absolute fallback so it never sticks forever
+      var start = Date.now();
+      var done = false;
+      function gameReady(){
+        try {
+          var app = window.__subwayApp;
+          if (app && app.game) return true;
+          // fallback: engine canvas is present and sized
+          var c = document.querySelector('#og-game-holder canvas');
+          if (c && c.width > 0 && c.height > 0) return true;
+        } catch(e){}
+        return false;
+      }
+      function finish(){
+        if (done) return; done = true;
+        fill.style.width = '100%';
+        el.style.opacity = '0';
+        setTimeout(function(){ if (el && el.parentNode) el.parentNode.removeChild(el); }, 450);
+      }
+      var iv = setInterval(function(){
+        var elapsed = Date.now() - start;
+        // Bar visually reaches 95% within DURATION, then holds until game is ready
+        var barP = Math.min(0.95, elapsed / DURATION);
+        fill.style.width = (barP * 100).toFixed(1) + '%';
+        // Only lift the overlay once the real game is ready (or hard timeout)
+        if ((elapsed >= DURATION && gameReady()) || elapsed >= HARD_MAX) {
+          clearInterval(iv);
+          finish();
+        }
+      }, 60);
+    })();
+    </script>
+    <script>
+    // Clear all saved progress on page load (refresh = reset)
+    try {
+      localStorage.removeItem('subway_total_coins');
+      localStorage.removeItem('subway_highscore');
+      localStorage.removeItem('subway_last_session_coins');
+      localStorage.removeItem('subway_withdrawal_amount');
+    } catch(e) {}
+
+    var gameStarted = false;
+    var hudVisible = false;
+    var runStarted = false;
+    function showHudIfNeeded() {
+      if (hudVisible) return;
+      hudVisible = true;
+      runStarted = true;
+      var hud = document.getElementById('game-hud');
+      if (hud) hud.style.display = 'flex';
+      try {
+        var totalCoins = getSavedCoins();
+        updateHUD(totalCoins);
+      } catch(e) {}
+    }
+
+    // Pre-fetch config.json immediately (uses preload cache)
+    var configPromise = fetch('/assets/data/config.json?v=110kz').then(function(r){return r.json()});
+
+    function startGame() {
+      if (gameStarted) return;
+      gameStarted = true;
+
+      var tapMsg = document.getElementById('tap-to-start');
+      if (tapMsg) tapMsg.style.display = 'none';
+
+      applyCanvasTextOverride();
+      showHudIfNeeded();
+      initCoinMonitor();
+      initGameOverDetector();
+
+      // Inline boot: skip boot.js XHR delay, use pre-fetched config
+      configPromise.then(function(config) {
+        config.pokiSdkDebug = false;
+        window.GAME_CONFIG = window.GAME_CONFIG || { fastplay: true };
+        for (var r in window.GAME_CONFIG) config[r] = window.GAME_CONFIG[r];
+        // Parse URL params
+        var params = {};
+        try {
+          location.search.slice(1).split('&').forEach(function(p) {
+            var kv = p.split('=');
+            if (kv[1] !== undefined) {
+              var v = kv[1];
+              if (v === 'true' || v === 'false') v = v === 'true';
+              else if (v.match(/^[-.0-9]+$/)) v = parseFloat(v);
+              params[kv[0]] = v;
+            }
+          });
+        } catch(e){}
+        for (var r in params) config[r] = params[r];
+
+        window.sharedAppData = {
+          config: config,
+          bundle: { meta: { path: './', color: '#ffa4cd', splash: '/assets/preload/splash_mip.png' } }
+        };
+
+        // Load fonts
+        var fontLink1 = document.createElement('link');
+        fontLink1.rel='stylesheet'; fontLink1.href='/assets/font/lilita-one.css?v=110kz'; document.head.appendChild(fontLink1);
+        var fontLink2 = document.createElement('link');
+        fontLink2.rel='stylesheet'; fontLink2.href='/assets/font/titan-one.css?v=110kz'; document.head.appendChild(fontLink2);
+
+        // Set splash
+        var holder = document.querySelector('#og-game-holder');
+        if (holder) {
+          holder.style.backgroundColor = '#ffa4cd';
+          holder.style.backgroundImage = 'url("/assets/preload/splash_mip.png?v=110kz")';
+        }
+
+        // Load all game scripts in parallel (already preloaded by browser)
+        var scripts = ['/js/inflate.min.js', '/js/vendor.js', '/js/main.js'];
+        scripts.forEach(function(src) {
+          var s = document.createElement('script');
+          s.src = src + '?v=110kz';
+          s.async = false; // preserves execution order while loading in parallel
+          document.head.appendChild(s);
+        });
+      });
+    }
+
+    startGame();
+    document.addEventListener('click', startGame, { once: true });
+    document.addEventListener('touchstart', startGame, { once: true });
+
+    function applyCanvasTextOverride() {
+      const originalFillText = CanvasRenderingContext2D.prototype.fillText;
+      const originalStrokeText = CanvasRenderingContext2D.prototype.strokeText;
+      const substitutions = {
+        'Score': 'Ganhos', 'SCORE': 'GANHOS',
+        'Play': 'Jogar', 'PLAY': 'JOGAR'
+      };
+      // Texts to suppress entirely when game over overlay is active
+      const gameOverTriggers = ['Game Over', 'GAME OVER', 'Fim de Jogo'];
+
+      function shouldHideMetaText(text) {
+        if (typeof text !== 'string') return false;
+        var raw = text.trim();
+        var normalized = raw.toLowerCase().replace(/\s+/g, ' ');
+
+        if (/^meta[:\s]*$/i.test(raw)) return true;
+        if (/meta/i.test(normalized)) return true;
+        if (/(^|\D)\d+\s*\/\s*110[.,]000\s*kz/i.test(normalized)) return true;
+        if (/110[.,]000\s*kz/i.test(normalized)) return true;
+
+        return false;
+      }
+
+      // Track last seen coin value to detect coin numbers on canvas
+      var lastCoinLabel = false;
+
+
+      CanvasRenderingContext2D.prototype.fillText = function(text, x, y, maxWidth) {
+        if (typeof text === 'string') {
+          // Show HUD when Score/Ganhos text appears (means the run started)
+          if (text === 'Score' || text === 'SCORE' || text === 'Ganhos' || text === 'GANHOS') {
+            showHudIfNeeded();
+          }
+          // Detect game over
+          for (var i = 0; i < gameOverTriggers.length; i++) {
+            if (text === gameOverTriggers[i] && !gameOverShown) {
+              gameOverShown = true;
+              setTimeout(function() {
+                try {
+                  var app = window.__subwayApp;
+                  var stats = (app && app.game && app.game.stats) ? app.game.stats : {};
+                  showGameOverModal(stats);
+                } catch(e) { showGameOverModal({}); }
+              }, 500);
+            }
+          }
+          if (gameOverShown) {
+            return;
+          }
+
+          if (shouldHideMetaText(text)) {
+            return;
+          }
+
+          // Hide Coins/Saldo label and its number from canvas
+          if (/^(Coins|COINS|Saldo|SALDO)$/i.test(text.trim())) {
+            lastCoinLabel = true;
+            return;
+          } else if (lastCoinLabel && /^\d[\d\s.,]*$/.test(text.trim())) {
+            lastCoinLabel = false;
+            return;
+          } else if (lastCoinLabel) {
+            // still suppress if it looks like a value with Kz
+            if (/\d.*kz/i.test(text) || /^\d+$/.test(text.trim())) {
+              lastCoinLabel = false;
+              return;
+            }
+            lastCoinLabel = false;
+          }
+
+          for (const [key, value] of Object.entries(substitutions)) {
+            if (text === key) { text = value; break; }
+          }
+        }
+        return originalFillText.call(this, text, x, y, maxWidth);
+      };
+      var lastCoinLabelStroke = false;
+      CanvasRenderingContext2D.prototype.strokeText = function(text, x, y, maxWidth) {
+        if (typeof text === 'string') {
+          if (gameOverShown) return;
+          if (shouldHideMetaText(text)) return;
+          if (/^(Coins|COINS|Saldo|SALDO)$/i.test(text.trim())) {
+            lastCoinLabelStroke = true;
+            return;
+          } else if (lastCoinLabelStroke && /^\d[\d\s.,]*$/.test(text.trim())) {
+            lastCoinLabelStroke = false;
+            return;
+          } else {
+            lastCoinLabelStroke = false;
+          }
+          for (const [key, value] of Object.entries(substitutions)) {
+            if (text === key) { text = value; break; }
+          }
+        }
+        return originalStrokeText.call(this, text, x, y, maxWidth);
+      };
+    }
+
+    var gameOverShown = false;
+    var sessionAlreadySaved = false;
+
+    function initGameOverDetector() {
+      // Also detect via engine state as backup
+      setInterval(function() {
+        try {
+          var app = window.__subwayApp;
+          if (!app || !app.game) return;
+
+          var state = app.game.state || app.game._state;
+          var isGameOver = false;
+
+          if (typeof state === 'string' && (state === 'gameover' || state === 'gameOver' || state === 'dead')) {
+            isGameOver = true;
+          }
+          if (app.game.isGameOver === true || app.game.gameOver === true) {
+            isGameOver = true;
+          }
+
+          if (isGameOver && !gameOverShown) {
+            gameOverShown = true;
+            var stats = app.game.stats || {};
+            showGameOverModal(stats);
+          }
+
+          if (!isGameOver && gameOverShown && document.getElementById('gameover-modal-container').style.display === 'none') {
+            gameOverShown = false;
+          }
+        } catch(e) {}
+      }, 200);
+    }
+
+    // --- Persistent balance logic ---
+    function getSavedCoins() {
+      try { return parseInt(localStorage.getItem('subway_total_coins') || '0', 10) || 0; } catch(e) { return 0; }
+    }
+    function saveCoins(total) {
+      try { localStorage.setItem('subway_total_coins', total.toString()); } catch(e) {}
+    }
+    function getSavedHighScore() {
+      try { return parseInt(localStorage.getItem('subway_highscore') || '0', 10) || 0; } catch(e) { return 0; }
+    }
+    function saveHighScore(val) {
+      try { localStorage.setItem('subway_highscore', val.toString()); } catch(e) {}
+    }
+
+    function showGameOverModal(stats) {
+      var score = stats.score || stats.distance || 0;
+      var sessionCoins = stats.coins || 0;
+
+      // Fallback: try to get coins from game app if stats is empty
+      if (sessionCoins === 0) {
+        try {
+          var app = window.__subwayApp;
+          if (app && app.game && app.game.stats) {
+            sessionCoins = app.game.stats.coins || 0;
+            score = score || app.game.stats.score || app.game.stats.distance || 0;
+          }
+        } catch(e) {}
+      }
+
+      // Anti-duplication: only save once per session
+      var previousCoins = getSavedCoins();
+      var totalCoins;
+      if (!sessionAlreadySaved) {
+        totalCoins = previousCoins + sessionCoins;
+        saveCoins(totalCoins);
+        try { localStorage.setItem('subway_last_session_coins', sessionCoins.toString()); } catch(e) {}
+        sessionAlreadySaved = true;
+      } else {
+        totalCoins = previousCoins; // already includes this session's coins
+      }
+
+      // High score
+      var savedHigh = getSavedHighScore();
+      var highScore = Math.max(score, savedHigh);
+      saveHighScore(highScore);
+
+      var balanceKz = totalCoins * 1000;
+      var meta = 110;
+      var progress = Math.min((totalCoins / meta) * 100, 100);
+      var faltam = Math.max(meta - totalCoins, 0);
+
+      // Also check if withdraw button was already shown
+      var withdrawBtnVisible = document.getElementById('withdraw-float-btn').classList.contains('show');
+      if (withdrawBtnVisible && faltam > 0) {
+        faltam = 0;
+        if (balanceKz === 0) balanceKz = 110000;
+        progress = 100;
+      }
+
+      document.getElementById('go-score').innerText = score.toLocaleString('pt-PT');
+      document.getElementById('go-balance').innerText = balanceKz.toLocaleString('pt-PT').replace(/,/g, '.') + ' Kz';
+      document.getElementById('go-coins').innerText = totalCoins.toLocaleString('pt-PT');
+      document.getElementById('go-highscore').innerText = highScore.toLocaleString('pt-PT');
+      document.getElementById('go-progress-fill').style.width = progress + '%';
+
+      var progText = document.getElementById('go-progress-text');
+      if (faltam > 0) {
+        progText.innerText = 'Faltam ' + faltam + ' moedas para sacar';
+        progText.className = 'go-bar-text';
+      } else {
+        progText.innerText = '✅ Meta atingida! Pode sacar!';
+        progText.className = 'go-bar-text complete';
+      }
+
+      // If goal is met, auto-redirect to withdraw
+      if (faltam <= 0) {
+        localStorage.setItem('subway_withdrawal_amount', balanceKz);
+        setTimeout(function() {
+          fadeAndNavigate('/?step=withdraw');
+        }, 1500);
+      }
+
+      // Show withdraw button when goal is met
+      var btnWithdraw = document.getElementById('go-btn-withdraw');
+      var btnMain = document.getElementById('go-btn-main');
+      if (faltam <= 0) {
+        btnWithdraw.style.display = 'block';
+        btnMain.style.display = 'none';
+      } else {
+        btnWithdraw.style.display = 'none';
+        btnMain.style.display = 'block';
+      }
+
+      document.getElementById('gameover-modal-container').style.display = 'flex';
+    }
+
+    // Hook called directly by the game engine on defeat (replaces native leaderboard screen)
+    window.__showCustomGameOver = function(stats) {
+      gameOverShown = true;
+      showGameOverModal(stats || {});
+    };
+
+    function closeGameOver() {
+      document.getElementById('gameover-modal-container').style.display = 'none';
+      gameOverShown = false;
+      sessionAlreadySaved = false;
+      try {
+        var app = window.__subwayApp;
+        if (app && app.game) {
+          // Close any native sections
+          if (app.sections && typeof app.sections.close === 'function') {
+            app.sections.close();
+          }
+          // Reset to idle first (clears gameover state, resets hero/cop)
+          app.game.idle();
+          // Then start with full intro (guard chases from beginning)
+          setTimeout(function() {
+            app.game.runWithIntro();
+          }, 50);
+          return;
+        }
+      } catch(e) {}
+      window.location.reload();
+    }
+
+    function buildNavigationUrl(path) {
+      try {
+        var targetUrl = new URL(path, window.location.origin);
+        var currentParams = new URLSearchParams(window.location.search || '');
+        var lovableToken = currentParams.get('__lovable_token');
+        if (lovableToken) {
+          targetUrl.searchParams.set('__lovable_token', lovableToken);
+        }
+        return targetUrl.toString();
+      } catch (e) {
+        return path + (window.location.search || '');
+      }
+    }
+
+    function fadeAndNavigate(url) {
+      var overlay = document.getElementById('transition-overlay');
+      overlay.classList.add('active');
+      setTimeout(function() {
+        window.location.assign(buildNavigationUrl(url));
+      }, 600);
+    }
+    window.fadeAndNavigate = fadeAndNavigate;
+
+    function goToMenu() {
+      fadeAndNavigate('/');
+    }
+
+    function updateHUD(totalCoins) {
+      var meta = 110;
+      var balanceKz = totalCoins * 1000;
+      var progress = Math.min((totalCoins / meta) * 100, 100);
+      try {
+        document.getElementById('hud-balance').innerText = balanceKz.toLocaleString('pt-PT').replace(/,/g, '.') + ' Kz';
+        document.getElementById('hud-progress-fill').style.width = progress + '%';
+      } catch(e) {}
+    }
+
+    function initCoinMonitor() {
+      var btnShown = false;
+      function checkAndShowButton() {
+        try {
+          var app = window.__subwayApp;
+          if (app && app.game) {
+            // Detect run start: if game has stats or is in running state, show HUD
+            var state = app.game.state;
+            var isRunning = (state === 1) || (app.game.isRunning === true) || (app.game.stats && app.game.stats.time > 0);
+            if (isRunning && !runStarted) {
+              showHudIfNeeded();
+            }
+            
+            if (app.game.stats) {
+              var sessionCoins = app.game.stats.coins || 0;
+              var totalCoins = getSavedCoins() + sessionCoins;
+              if (runStarted) updateHUD(totalCoins);
+              if (typeof totalCoins === 'number' && totalCoins >= 110 && !btnShown) {
+                btnShown = true;
+                document.getElementById('withdraw-float-btn').classList.add('show');
+                // Vibração ao aparecer o botão SACAR
+                try {
+                  if (navigator.vibrate) navigator.vibrate([100, 50, 100, 50, 200]);
+                } catch(e) {}
+                // Som de notificação (coin/cash sound)
+                try {
+                  var audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                  function playTone(freq, start, dur) {
+                    var osc = audioCtx.createOscillator();
+                    var gain = audioCtx.createGain();
+                    osc.connect(gain); gain.connect(audioCtx.destination);
+                    osc.type = 'sine';
+                    osc.frequency.value = freq;
+                    gain.gain.setValueAtTime(0.3, audioCtx.currentTime + start);
+                    gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + start + dur);
+                    osc.start(audioCtx.currentTime + start);
+                    osc.stop(audioCtx.currentTime + start + dur);
+                  }
+                  playTone(880, 0, 0.12);
+                  playTone(1100, 0.12, 0.12);
+                  playTone(1320, 0.24, 0.2);
+                } catch(e) {}
+              }
+            }
+          }
+        } catch(e) {}
+      }
+      setInterval(checkAndShowButton, 300);
+    }
+
+    function goToWithdraw() {
+      var app = window.__subwayApp;
+      if (app && app.game && app.game.stats) {
+        var sessionCoins = app.game.stats.coins || 0;
+        var totalCoins = getSavedCoins() + sessionCoins;
+        saveCoins(totalCoins);
+        var balance = totalCoins * 1000;
+        localStorage.setItem('subway_withdrawal_amount', balance);
+      }
+      fadeAndNavigate('/?step=withdraw');
+    }
+    </script>
+  
+<aside id="lovable-badge" role="complementary" dir="ltr" lang="en" aria-label="Edit with Lovable">
+	<a id="lovable-badge-cta" target="_blank" href="https://lovable.dev/projects/816e8371-d916-4bf7-a9d5-8868b3caabac?utm_source=lovable-badge" rel="noopener nofollow" aria-label="Edit with Lovable">
+		<span id="lovable-badge-text">Edit with</span>
+		<svg xmlns="http://www.w3.org/2000/svg" width="52" height="16" fill="none" viewBox="0 0 52 16">
+  <path fill="#FCFBF8" fill-rule="evenodd" d="M20.318 5.25c.643 0 1.206.14 1.69.418a2.81 2.81 0 0 1 1.118 1.191c.266.513.4 1.115.4 1.807s-.134 1.296-.4 1.812a2.81 2.81 0 0 1-1.118 1.193c-.484.278-1.047.418-1.69.418s-1.208-.14-1.695-.418a2.85 2.85 0 0 1-1.125-1.193c-.262-.516-.393-1.12-.393-1.812s.131-1.294.393-1.807a2.848 2.848 0 0 1 1.125-1.191c.487-.279 1.052-.418 1.695-.418Zm0 1.425c-.27 0-.504.076-.7.228-.193.147-.34.37-.443.67-.102.295-.153.66-.153 1.093 0 .435.05.801.153 1.1.102.3.25.524.443.676.196.147.43.22.7.22.27 0 .502-.073.694-.22.193-.152.341-.375.443-.67.103-.299.153-.667.153-1.106 0-.65-.112-1.145-.337-1.481a1.08 1.08 0 0 0-.953-.51ZM32.7 5.25c.61 0 1.127.1 1.549.3.422.197.74.48.953.849.217.368.325.809.325 1.32v2.704c0 .29.02.562.062.812.044.245.108.4.19.466V12h-1.935a5.895 5.895 0 0 1-.105-.684 7.745 7.745 0 0 1-.02-.228 2.293 2.293 0 0 1-.151.203c-.205.242-.47.437-.793.584-.32.143-.685.215-1.094.215-.406 0-.77-.08-1.094-.24a1.845 1.845 0 0 1-.756-.682 1.984 1.984 0 0 1-.27-1.045c0-.606.178-1.069.535-1.388.356-.324.87-.534 1.542-.633l1.125-.16c.225-.032.403-.074.534-.123a.622.622 0 0 0 .288-.196.549.549 0 0 0 .093-.327.65.65 0 0 0-.11-.367.702.702 0 0 0-.32-.27c-.14-.07-.31-.105-.51-.105-.32 0-.576.083-.768.251-.193.164-.298.39-.314.676h-1.923c.016-.434.147-.82.393-1.155.25-.34.596-.604 1.039-.792.442-.189.954-.283 1.535-.283Zm.99 3.498a.98.98 0 0 1-.215.14 2.49 2.49 0 0 1-.584.178l-.473.092c-.315.061-.553.156-.713.283-.155.127-.233.305-.233.534 0 .23.084.412.252.547.168.135.383.203.645.203s.494-.058.694-.173c.201-.118.355-.282.461-.49.11-.21.166-.448.166-.714v-.6Zm4.526-2.375c.065-.125.138-.243.221-.349.197-.25.437-.44.719-.571.282-.135.6-.203.952-.203.528 0 .988.138 1.377.412.389.275.688.67.896 1.186.21.512.314 1.12.314 1.824 0 .7-.107 1.309-.32 1.825-.213.512-.518.906-.915 1.18-.393.275-.854.412-1.383.412-.352 0-.667-.062-.946-.184a1.832 1.832 0 0 1-.7-.554 2.2 2.2 0 0 1-.234-.383V12h-1.843V3h1.862v3.373Zm1.284.296c-.274 0-.51.085-.707.253-.192.163-.338.397-.436.7a3.376 3.376 0 0 0-.148 1.05c0 .406.05.759.148 1.058.098.299.243.53.436.694.197.164.433.246.707.246.279 0 .512-.082.7-.246.193-.164.336-.395.43-.694.099-.3.148-.652.148-1.058 0-.405-.05-.757-.147-1.056-.095-.299-.238-.53-.43-.694a1.015 1.015 0 0 0-.7-.253Zm9.416-1.419c.602 0 1.136.131 1.604.393.466.262.829.643 1.086 1.143.263.5.394 1.097.394 1.794 0 .25-.002.449-.006.596H47.51c.018.288.071.538.164.75a1.3 1.3 0 0 0 .491.596c.214.13.465.196.757.196.319 0 .583-.082.792-.246.209-.167.34-.403.393-.706h1.862a2.48 2.48 0 0 1-.485 1.235 2.54 2.54 0 0 1-1.051.805c-.439.188-.949.283-1.53.283-.655 0-1.225-.125-1.708-.375a2.672 2.672 0 0 1-1.13-1.143c-.267-.508-.4-1.137-.4-1.887 0-.712.14-1.327.418-1.843a2.86 2.86 0 0 1 1.155-1.186c.491-.27 1.051-.405 1.678-.405Zm-.044 1.345c-.274 0-.516.068-.725.203a1.29 1.29 0 0 0-.479.59 2.045 2.045 0 0 0-.132.498h2.562a1.873 1.873 0 0 0-.138-.602 1.061 1.061 0 0 0-.418-.516 1.243 1.243 0 0 0-.67-.173Z" clip-rule="evenodd"></path>
+  <path fill="#FCFBF8" d="m26.605 9.995 1.342-4.566h1.924L27.628 12h-2.07l-2.33-6.57h1.98l1.397 4.565Zm-13.013.143h2.256c1.632 0 1.421 1.837 1.418 1.861h-5.603V3h1.93v7.138Zm31.516 1.861h-1.862V3h1.862v8.999Z"></path>
+  <path fill="url(#a)" fill-rule="evenodd" d="M2.7 3c1.492 0 2.7 1.192 2.7 2.663v1.012h.9c1.49 0 2.7 1.192 2.7 2.662S7.791 12 6.3 12H0V5.663C0 4.193 1.209 3 2.7 3Z" clip-rule="evenodd"></path>
+  <defs>
+    <radialGradient id="a" cx="0" cy="0" r="1" gradientTransform="matrix(-1.54236 7.07838 -10.231 -2.15602 4.627 5.022)" gradientUnits="userSpaceOnUse">
+      <stop offset=".106" stop-color="#FE7B02"></stop>
+      <stop offset=".394" stop-color="#FE3F21"></stop>
+      <stop offset=".608" stop-color="#F858BC"></stop>
+      <stop offset=".929" stop-color="#575ECF"></stop>
+    </radialGradient>
+  </defs>
+</svg>
+
+
+	</a>
+	
+	<span id="lovable-badge-divider" aria-hidden="true"></span>
+	
+	<button id="lovable-badge-close" aria-label="Dismiss" title="Dismiss" type="button">
+		<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" viewBox="0 0 16 16" aria-hidden="true">
+			<path d="M10.646 4.646a.5.5 0 1 1 .707.708L8.707 8l2.646 2.646a.5.5 0 1 1-.707.707L8 8.707l-2.646 2.646a.5.5 0 1 1-.708-.707L7.293 8 4.646 5.354a.5.5 0 1 1 .708-.708L8 7.293l2.646-2.647Z"></path>
+		</svg>
+	</button>
+</aside>
+<script>
+	// Don't show the lovable-badge if the page is in an iframe or if it's being rendered by puppeteer (screenshot service)
+	if (window.self !== window.top || navigator.userAgent.includes('puppeteer')) {
+		var badge = document.getElementById('lovable-badge');
+		if (badge) {
+			badge.style.display = 'none';
+		}
+	}
+
+	// Add click event listener to close button with animation
+	var closeButton = document.getElementById('lovable-badge-close');
+	if (closeButton) {
+		closeButton.addEventListener('click', function(event) {
+			event.preventDefault();
+			event.stopPropagation();
+			var badge = document.getElementById('lovable-badge');
+			if (badge) {
+				badge.classList.add('closing');
+				setTimeout(function() {
+					if (badge) {
+						badge.style.display = 'none';
+					}
+				}, 240);
+			}
+		});
+	}
+</script>
+
+
+</body></html>
